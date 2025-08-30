@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple E-Commerce</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f4f4f4;
+    }
+    header {
+      background: #222;
+      color: #fff;
+      padding: 15px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    nav a {
+      color: #fff;
+      margin-left: 15px;
+      text-decoration: none;
+      font-size: 16px;
+    }
+    .container {
+      padding: 20px;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .filters input, .filters select {
+      padding: 8px;
+      font-size: 14px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 20px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    .card img {
+      width: 100%;
+      height: 180px;
+      object-fit: cover;
+    }
+    .card-body {
+      padding: 15px;
+      flex-grow: 1;
+    }
+    .card-body h3 {
+      font-size: 16px;
+      margin: 0 0 10px;
+    }
+    .card-body p {
+      margin: 5px 0;
+      font-size: 14px;
+    }
+    .card-body button {
+      background: #222;
+      color: #fff;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .cart {
+      margin-top: 30px;
+      background: #fff;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    .cart h2 {
+      margin-top: 0;
+    }
+    .cart ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .cart li {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      font-size: 14px;
+    }
+    .cart button {
+      background: red;
+      color: #fff;
+      border: none;
+      padding: 4px 8px;
+      cursor: pointer;
+      border-radius: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>MyShop</h1>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#">Products</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
+  
+  <div class="container">
+    <!-- Filters -->
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search products..." />
+      <select id="category">
+        <option value="all">All Categories</option>
+        <option value="electronics">Electronics</option>
+        <option value="fashion">Fashion</option>
+        <option value="home">Home</option>
+        <option value="fitness">Fitness</option>
+      </select>
+      <select id="sort">
+        <option value="default">Sort By</option>
+        <option value="price-asc">Price: Low to High</option>
+        <option value="price-desc">Price: High to Low</option>
+        <option value="rating-desc">Rating: High to Low</option>
+      </select>
+    </div>
+    
+    <!-- Products Grid -->
+    <div class="products" id="products"></div>
+    
+    <!-- Cart -->
+    <div class="cart">
+      <h2>Shopping Cart</h2>
+      <ul id="cart-items"></ul>
+      <p><strong>Total: ₹<span id="total">0</span></strong></p>
+    </div>
+  </div>
+  
+  <script>
+    /* ========= Data ========= */
+    const products = [
+      {
+        id: 1,
+        name: "Wireless Earbuds",
+        category: "electronics",
+        price: 1999,
+        rating: 4.4,
+        img: "https://images.unsplash.com/photo-1580894908360-0b6f62d5a5f7?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 2,
+        name: "Smart Watch",
+        category: "electronics",
+        price: 3499,
+        rating: 4.6,
+        img: "https://images.unsplash.com/photo-1516574187841-cb9cc2ca948b?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 3,
+        name: "Yoga Mat",
+        category: "fitness",
+        price: 899,
+        rating: 4.2,
+        img: "https://images.unsplash.com/photo-1599058917212-d750089bc07e?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 4,
+        name: "Running Shoes",
+        category: "fitness",
+        price: 2499,
+        rating: 4.5,
+        img: "https://images.unsplash.com/photo-1528701800489-20be3c097f44?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 5,
+        name: "Denim Jacket",
+        category: "fashion",
+        price: 1999,
+        rating: 4.1,
+        img: "https://images.unsplash.com/photo-1602810318383-ea1f5d58b7e1?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 6,
+        name: "Cotton T-Shirt",
+        category: "fashion",
+        price: 599,
+        rating: 4.0,
+        img: "https://images.unsplash.com/photo-1618354691260-7fbe2e4b2326?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 7,
+        name: "Ceramic Planter",
+        category: "home",
+        price: 799,
+        rating: 4.3,
+        img: "https://images.unsplash.com/photo-1616627982860-c71f33c20c2a?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 8,
+        name: "Table Lamp",
+        category: "home",
+        price: 1299,
+        rating: 4.4,
+        img: "https://images.unsplash.com/photo-1567532939604-54a1d1435c8c?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 9,
+        name: "Bluetooth Speaker",
+        category: "electronics",
+        price: 1599,
+        rating: 4.5,
+        img: "https://images.unsplash.com/photo-1616046229478-990a41a4e9e0?auto=format&fit=crop&w=600&q=80"
+      },
+      {
+        id: 10,
+        name: "Fitness Band",
+        category: "fitness",
+        price: 1299,
+        rating: 4.1,
+        img: "https://images.unsplash.com/photo-1616627982860-2d3f9ff08d7a?auto=format&fit=crop&w=600&q=80"
+      }
+    ];
+
+    let cart = [];
+
+    const productContainer = document.getElementById("products");
+    const cartContainer = document.getElementById("cart-items");
+    const totalEl = document.getElementById("total");
+
+    function renderProducts(list) {
+      productContainer.innerHTML = "";
+      list.forEach(p => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <img src="${p.img}" alt="${p.name}">
+          <div class="card-body">
+            <h3>${p.name}</h3>
+            <p>₹${p.price}</p>
+            <p>⭐ ${p.rating}</p>
+            <button onclick="addToCart(${p.id})">Add to Cart</button>
+          </div>
+        `;
+        productContainer.appendChild(card);
+      });
+    }
+
+    function addToCart(id) {
+      const product = products.find(p => p.id === id);
+      cart.push(product);
+      renderCart();
+    }
+
+    function removeFromCart(index) {
+      cart.splice(index, 1);
+      renderCart();
+    }
+
+    function renderCart() {
+      cartContainer.innerHTML = "";
+      let total = 0;
+      cart.forEach((item, i) => {
+        total += item.price;
+        const li = document.createElement("li");
+        li.innerHTML = `${item.name} - ₹${item.price} 
+          <button onclick="removeFromCart(${i})">x</button>`;
+        cartContainer.appendChild(li);
+      });
+      totalEl.textContent = total;
+    }
+
+    // Filters
+    document.getElementById("search").addEventListener("input", filterProducts);
+    document.getElementById("category").addEventListener("change", filterProducts);
+    document.getElementById("sort").addEventListener("change", filterProducts);
+
+    function filterProducts() {
+      let list = [...products];
+      const search = document.getElementById("search").value.toLowerCase();
+      const category = document.getElementById("category").value;
+      const sort = document.getElementById("sort").value;
+
+      if (search) {
+        list = list.filter(p => p.name.toLowerCase().includes(search));
+      }
+      if (category !== "all") {
+        list = list.filter(p => p.category === category);
+      }
+      if (sort === "price-asc") {
+        list.sort((a,b) => a.price - b.price);
+      } else if (sort === "price-desc") {
+        list.sort((a,b) => b.price - a.price);
+      } else if (sort === "rating-desc") {
+        list.sort((a,b) => b.rating - a.rating);
+      }
+
+      renderProducts(list);
+    }
+
+    // Initial render
+    renderProducts(products);
+  </script>
+</body>
+</html>
